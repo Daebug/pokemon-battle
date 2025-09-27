@@ -1,0 +1,59 @@
+{
+  "teams": [
+    {
+      "name": "123",
+      "pokemons": [],
+      "id": 1
+    },
+    {
+      "name": "213",
+      "pokemons": [],
+      "id": 2
+    },
+    {
+      "name": "asd",
+      "pokemons": [],
+      "id": 3
+    }
+  ],
+  "favorites": [],
+  "multiplayer-sessions": [
+    {
+      "id": "example-session-1",
+      "host": {
+        "name": "Player 1",
+        "team": []
+      },
+      "guest": {
+        "name": "Player 2",
+        "team": []
+      },
+      "status": "waiting",
+      "createdAt": "2023-08-15T10:30:00Z",
+      "battleLog": []
+    }
+  ],
+  "battle-history": [
+    {
+      "id": "example-history-1",
+      "date": "2023-08-15T10:45:00Z",
+      "playerTeam": [
+        {
+          "id": 25,
+          "name": "pikachu",
+          "level": 50
+        }
+      ],
+      "opponentTeam": [
+        {
+          "id": 4,
+          "name": "charmander",
+          "level": 48
+        }
+      ],
+      "result": "win",
+      "type": "single",
+      "turns": 5
+    }
+  ]
+}

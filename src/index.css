@@ -1,0 +1,1466 @@
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
+@import "tailwindcss";
+/* Retro Game Theme */
+:root {
+  --retro-black: #0f0f1b;
+  --retro-dark-blue: #262b44;
+  --retro-blue: #3a4466;
+  --retro-light-blue: #5a6988;
+  --retro-darkest-green: #0f380f;
+  --retro-dark-green: #306230;
+  --retro-green: #8bac0f;
+  --retro-light-green: #9bbc0f;
+  --retro-darkest-red: #4f0f0f;
+  --retro-dark-red: #ac3232;
+  --retro-red: #df7126;
+  --retro-yellow: #fbf236;
+  --retro-white: #f8f8ff;
+  --retro-light-gray: #c0cbdc;
+  --retro-gray: #8b9bb4;
+  --retro-dark-gray: #5a6988;
+
+  /* Game Boy inspired palette */
+  --gb-darkest: #0f380f;
+  --gb-dark: #306230;
+  --gb-light: #8bac0f;
+  --gb-lightest: #9bbc0f;
+
+  /* NES inspired palette */
+  --nes-blue: #0000fc;
+  --nes-red: #e40058;
+
+  /* UI Elements */
+  --menu-bg: var(--retro-black);
+  --menu-border: var(--retro-light-green);
+  --menu-text: var(--retro-light-green);
+  --menu-highlight: var(--retro-yellow);
+
+  /* Game Frame */
+  --frame-outer: var(--retro-dark-blue);
+  --frame-inner: var(--retro-black);
+  --frame-accent: var(--retro-yellow);
+
+  /* Screen dimensions - classic Game Boy was 160×144 pixels */
+  --screen-ratio: 10/9;
+
+  /* Pokemon Types */
+  --type-normal: #a8a77a;
+  --type-fire: #ee8130;
+  --type-water: #6390f0;
+  --type-electric: #f7d02c;
+  --type-grass: #7ac74c;
+  --type-ice: #96d9d6;
+  --type-fighting: #c22e28;
+  --type-poison: #a33ea1;
+  --type-ground: #e2bf65;
+  --type-flying: #a98ff3;
+  --type-psychic: #f95587;
+  --type-bug: #a6b91a;
+  --type-rock: #b6a136;
+  --type-ghost: #735797;
+  --type-dragon: #6f35fc;
+  --type-dark: #705746;
+  --type-steel: #b7b7ce;
+  --type-fairy: #d685ad;
+}
+
+/* Global Reset */
+* {
+  box-sizing: border-box;
+  image-rendering: pixelated;
+}
+
+/* Document Setup */
+html {
+  font-size: 16px;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Press Start 2P", monospace;
+  background-color: var(--retro-darkest-green);
+  color: var(--retro-light-green);
+  line-height: 1.5;
+  letter-spacing: 0.05em;
+  overflow-x: hidden;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--retro-dark-blue);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--retro-light-blue);
+  border: 2px solid var(--retro-dark-blue);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--retro-light-green);
+}
+
+/* Game container - Improved for wide screens */
+.game-container {
+  position: relative;
+  width: 100%;
+  max-width: 1600px; /* Increased for wider screens */
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--retro-darkest-green);
+  padding: 1rem;
+}
+
+.game-screen {
+  flex: 1;
+  position: relative;
+  border: 8px solid var(--gb-dark);
+  border-radius: 4px;
+  background-color: var(--gb-lightest);
+  box-shadow: 0 0 0 4px var(--gb-darkest), inset 0 0 0 2px var(--gb-darkest);
+  overflow: hidden;
+  padding: 1rem;
+  overflow-y: auto;
+  max-height: calc(100vh - 12rem);
+}
+
+/* Content area with max width to prevent stretching on ultra-wide screens */
+.content-container {
+  max-width: 1440px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 0 1rem;
+}
+
+/* Retro Dialog Box */
+.retro-dialog {
+  background-color: var(--retro-black);
+  border: 4px solid var(--retro-light-green);
+  border-radius: 0;
+  padding: 1rem;
+  position: relative;
+  color: var(--retro-white);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+}
+
+.retro-dialog:before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -4px;
+  border: 2px solid var(--retro-black);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Retro Menu */
+.retro-menu {
+  background-color: var(--retro-black);
+  border: 4px solid var(--retro-light-green);
+  color: var(--retro-light-green);
+  padding: 0.5rem;
+}
+
+.retro-menu-item {
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+
+.retro-menu-item:hover,
+.retro-menu-item.active {
+  color: var(--retro-yellow);
+}
+
+.retro-menu-item.active:before {
+  content: "►";
+  margin-right: 0.5rem;
+  display: inline-block;
+}
+
+/* Pixelated Button */
+.pixel-btn {
+  font-family: "Press Start 2P", monospace;
+  background-color: var(--retro-dark-green);
+  color: var(--retro-light-green);
+  border: 4px solid var(--retro-light-green);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.1s ease;
+  position: relative;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.pixel-btn:hover {
+  background-color: var(--retro-green);
+  color: var(--retro-black);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.5);
+}
+
+.pixel-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.pixel-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Pixel Card */
+.pixel-card {
+  background-color: var(--retro-blue);
+  border: 4px solid var(--retro-light-blue);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+  position: relative;
+  overflow: hidden;
+}
+
+.pixel-card:before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  border: 1px solid var(--retro-dark-blue);
+  pointer-events: none;
+}
+
+.pixel-card-header {
+  background-color: var(--retro-dark-blue);
+  padding: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--retro-light-green);
+  border-bottom: 4px solid var(--retro-light-blue);
+}
+
+.pixel-card-body {
+  padding: 1rem;
+}
+
+/* HP Bar */
+.hp-bar {
+  height: 8px;
+  background-color: var(--retro-darkest-red);
+  position: relative;
+  margin: 0.5rem 0;
+}
+
+.hp-bar-fill {
+  height: 100%;
+  background-color: var(--retro-dark-red);
+  transition: width 0.3s ease;
+}
+
+.hp-bar-fill.high {
+  background-color: var(--retro-green);
+}
+
+.hp-bar-fill.medium {
+  background-color: var(--retro-yellow);
+}
+
+.hp-bar-fill.low {
+  background-color: var(--retro-dark-red);
+}
+
+/* Battle Animation */
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+
+.battle-shake {
+  animation: shake 0.3s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes flash {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.battle-flash {
+  animation: flash 0.2s 3 linear;
+}
+
+/* Text Animation */
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.blink {
+  animation: blink 1s infinite;
+}
+
+/* Type Badges */
+.type-badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  color: var(--retro-white);
+  text-shadow: 1px 1px 0 var(--retro-black);
+  margin-right: 0.25rem;
+  border: 2px solid var(--retro-black);
+}
+
+/* Forms */
+input[type="text"],
+input[type="search"],
+select,
+textarea {
+  font-family: "Press Start 2P", monospace;
+  background-color: var(--retro-black);
+  color: var(--retro-light-green);
+  border: 3px solid var(--retro-light-green);
+  padding: 0.5rem;
+  font-size: 0.7rem;
+  width: 100%;
+}
+
+input[type="text"]:focus,
+input[type="search"]:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--retro-yellow);
+}
+
+/* Typewriter Effect */
+.typewriter {
+  overflow: hidden;
+  white-space: nowrap;
+  animation: typing 3.5s steps(40, end);
+}
+
+@keyframes typing {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+/* Gradient backgrounds */
+.retro-gradient {
+  background: linear-gradient(to bottom, var(--gb-dark), var(--gb-darkest));
+}
+
+/* Battle arena */
+.battle-arena {
+  position: relative;
+  height: 240px;
+  background: linear-gradient(to bottom, var(--gb-light), var(--gb-darkest));
+  overflow: hidden;
+}
+
+.battle-arena:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--gb-dark),
+    var(--gb-dark) 10px,
+    var(--gb-darkest) 10px,
+    var(--gb-darkest) 20px
+  );
+}
+
+/* Utility classes */
+.pixel-shadow {
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+}
+
+.retro-border {
+  border: 4px solid var(--retro-light-green);
+}
+
+.retro-text {
+  color: var(--retro-light-green);
+  text-shadow: 2px 2px 0 var(--retro-black);
+}
+
+/* Responsive adjustments */
+@media (max-width: 1600px) {
+  .game-container {
+    max-width: 1400px;
+  }
+
+  .content-container {
+    max-width: 1200px;
+  }
+
+  .retro-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+
+@media (max-width: 1200px) {
+  .game-container {
+    max-width: 100%;
+  }
+
+  .content-container {
+    max-width: 960px;
+  }
+}
+
+@media (max-width: 768px) {
+  html {
+    font-size: 14px;
+  }
+
+  .game-screen {
+    padding: 0.5rem;
+  }
+
+  .content-container {
+    padding: 0 0.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  html {
+    font-size: 12px;
+  }
+
+  .pixel-btn {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.7rem;
+  }
+}
+
+/* Battle log specific styles */
+.battle-log {
+  background-color: var(--retro-black);
+  border: 3px solid var(--retro-light-green);
+  padding: 0.5rem;
+  height: 150px;
+  overflow-y: auto;
+  font-size: 0.7rem;
+  line-height: 1.4;
+}
+
+.battle-log-entry {
+  margin-bottom: 0.5rem;
+  padding-left: 1rem;
+  position: relative;
+}
+
+.battle-log-entry:before {
+  content: ">";
+  position: absolute;
+  left: 0;
+  color: var(--retro-yellow);
+}
+
+/* Grid-based layout helpers - Modified for better responsiveness */
+.retro-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+/* For wider screens, use different column counts */
+@media (min-width: 1600px) {
+  .retro-grid {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .retro-grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+}
+
+/* Navigation Menu */
+.nav-menu {
+  background-color: var(--retro-black);
+  border-bottom: 4px solid var(--retro-light-green);
+  padding: 0.5rem 1rem;
+}
+
+.nav-menu-list {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 1rem;
+}
+
+.nav-menu-item {
+  position: relative;
+  padding: 0.5rem;
+  cursor: pointer;
+}
+
+.nav-menu-item:hover,
+.nav-menu-item.active {
+  color: var(--retro-yellow);
+}
+
+.nav-menu-item.active:before {
+  content: "►";
+  position: absolute;
+  left: -1rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Game Boy Camera Frame */
+.gameboy-frame {
+  position: relative;
+  border: 15px solid var(--gb-dark);
+  border-radius: 10px 10px 30px 10px;
+  background-color: var(--gb-lightest);
+  box-shadow: 0 0 0 4px var(--gb-darkest), inset 0 0 0 2px var(--gb-darkest);
+  padding: 5px;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.gameboy-frame:before {
+  content: "";
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  background-color: var(--gb-darkest);
+  bottom: -10px;
+  right: 20px;
+  border-radius: 50%;
+}
+
+/* Dynamic Text Container (for dialogue) */
+.text-box {
+  background-color: var(--retro-black);
+  border: 4px solid var(--retro-light-green);
+  padding: 1rem;
+  position: relative;
+  min-height: 80px;
+}
+
+.text-box:after {
+  content: "▼";
+  position: absolute;
+  bottom: 0.5rem;
+  right: 0.5rem;
+  color: var(--retro-yellow);
+  animation: blink 1s infinite;
+}
+
+/* Team Selection UI */
+.team-slot {
+  border: 3px dashed var(--retro-light-green);
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--retro-darkest-green);
+  cursor: pointer;
+}
+
+.team-slot:hover {
+  background-color: var(--retro-dark-green);
+}
+
+.team-slot.filled {
+  border-style: solid;
+  background-color: var(--retro-dark-blue);
+}
+
+/* Loading/transition animation */
+@keyframes scanlines {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 0 64px;
+  }
+}
+
+.scanlines {
+  position: relative;
+  overflow: hidden;
+}
+
+.scanlines:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(15, 56, 15, 0.1) 50%,
+    rgba(15, 56, 15, 0.2) 50%
+  );
+  background-size: 100% 4px;
+  animation: scanlines 1s linear infinite;
+}
+
+/* CRT screen turn off/on effect */
+@keyframes crt-off {
+  0% {
+    transform: scale(1, 1);
+    opacity: 1;
+  }
+  60% {
+    transform: scale(1, 0.001);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(0, 0.001);
+    opacity: 0;
+  }
+}
+
+@keyframes crt-on {
+  0% {
+    transform: scale(0, 0.001);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(1, 0.001);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1, 1);
+    opacity: 1;
+  }
+}
+
+.crt-off {
+  animation: crt-off 0.5s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.crt-on {
+  animation: crt-on 0.5s cubic-bezier(0, 0, 0.2, 1) forwards;
+}
+
+/* Button Colors */
+.btn-red {
+  background-color: var(--retro-darkest-red);
+  border-color: var(--retro-dark-red);
+  color: var(--retro-white);
+}
+
+.btn-red:hover {
+  background-color: var(--retro-dark-red);
+}
+
+.btn-green {
+  background-color: var(--retro-darkest-green);
+  border-color: var(--retro-green);
+  color: var(--retro-white);
+}
+
+.btn-green:hover {
+  background-color: var(--retro-dark-green);
+}
+
+.btn-blue {
+  background-color: var(--retro-dark-blue);
+  border-color: var(--retro-light-blue);
+  color: var(--retro-white);
+}
+
+.btn-blue:hover {
+  background-color: var(--retro-blue);
+}
+
+/* Improved Responsive Grid layouts */
+.pokemon-grid {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+}
+
+/* Responsive grid layouts for different screen sizes */
+@media (min-width: 2000px) {
+  .pokemon-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+@media (min-width: 1600px) and (max-width: 1999px) {
+  .pokemon-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+@media (min-width: 1200px) and (max-width: 1599px) {
+  .pokemon-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  .pokemon-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 480px) and (max-width: 767px) {
+  .pokemon-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 479px) {
+  .pokemon-grid {
+    grid-template-columns: repeat(1, 1fr);
+  }
+}
+
+/* Tailwind classes that should be preserved */
+/* Hide these utility classes, as they're needed for Tailwind components */
+.hidden {
+  display: none;
+}
+.flex {
+  display: flex;
+}
+.items-center {
+  align-items: center;
+}
+.justify-center {
+  justify-content: center;
+}
+.text-center {
+  text-align: center;
+}
+.mt-4 {
+  margin-top: 1rem;
+}
+.mb-4 {
+  margin-bottom: 1rem;
+}
+.gap-2 {
+  gap: 0.5rem;
+}
+.w-full {
+  width: 100%;
+}
+.p-4 {
+  padding: 1rem;
+}
+.rounded-lg {
+  border-radius: 0.5rem;
+}
+
+/* Max width container classes for different screen sizes */
+.container-sm {
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+}
+
+.container-md {
+  max-width: 768px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+}
+
+.container-lg {
+  max-width: 1024px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+}
+
+.container-xl {
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+}
+
+.container-2xl {
+  max-width: 1536px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+}
+/* Enhanced Responsive Utilities - Add to index.css */
+
+/* Container sizes */
+.container-std {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.container-fluid {
+  width: 100%;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+/* Responsive container max-widths */
+@media (min-width: 640px) {
+  .container-std {
+    max-width: 640px;
+  }
+}
+
+@media (min-width: 768px) {
+  .container-std {
+    max-width: 768px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container-std {
+    max-width: 1024px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .container-std {
+    max-width: 1280px;
+  }
+}
+
+/* Improved grid-layout system */
+.retro-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols-xs, 1), 1fr);
+  gap: var(--grid-gap, 1rem);
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .retro-grid {
+    grid-template-columns: repeat(var(--cols-sm, 2), 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .retro-grid {
+    grid-template-columns: repeat(var(--cols-md, 3), 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .retro-grid {
+    grid-template-columns: repeat(var(--cols-lg, 4), 1fr);
+  }
+}
+
+/* Gap spacing variables */
+:root {
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+}
+
+/* Utility classes for gaps */
+.gap-xs {
+  gap: var(--spacing-xs);
+}
+.gap-sm {
+  gap: var(--spacing-sm);
+}
+.gap-md {
+  gap: var(--spacing-md);
+}
+.gap-lg {
+  gap: var(--spacing-lg);
+}
+.gap-xl {
+  gap: var(--spacing-xl);
+}
+
+/* Improved responsive text sizes */
+.text-xs {
+  font-size: 0.65rem;
+  line-height: 1.1;
+}
+
+.text-sm {
+  font-size: 0.75rem;
+  line-height: 1.1;
+}
+
+.text-base {
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.text-lg {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.text-xl {
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+/* Adjust text sizes on mobile */
+@media (max-width: 480px) {
+  .text-xs {
+    font-size: 0.6rem;
+  }
+
+  .text-sm {
+    font-size: 0.7rem;
+  }
+
+  .text-base {
+    font-size: 0.75rem;
+  }
+
+  .text-lg {
+    font-size: 0.85rem;
+  }
+
+  .text-xl {
+    font-size: 0.95rem;
+  }
+}
+
+/* Enhanced responsive tweaks for mobile */
+@media (max-width: 480px) {
+  /* Make buttons easier to touch on mobile */
+  .pixel-btn {
+    padding: 0.5rem 0.75rem;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Make form controls bigger on mobile */
+  input,
+  select,
+  textarea {
+    min-height: 40px;
+  }
+
+  /* Improve retro-dialog spacing on small screens */
+  .retro-dialog {
+    padding: 0.5rem;
+  }
+
+  .pixel-card-header {
+    padding: 0.5rem;
+    min-height: 40px;
+  }
+
+  /* Ensure battle-log is readable on mobile */
+  .battle-log {
+    max-height: 150px;
+    font-size: 0.65rem;
+  }
+
+  /* Improve battle arena on smaller screens */
+  .battle-arena {
+    height: 180px;
+  }
+}
+
+/* Tweaks for very small screens */
+@media (max-width: 360px) {
+  .retro-menu-item {
+    padding: 0.4rem 0.5rem;
+  }
+
+  .battle-arena {
+    height: 150px;
+  }
+
+  /* Ensure dialogs fit on tiny screens */
+  .pixel-card-header {
+    font-size: 0.6rem;
+  }
+
+  /* Stack horizontal elements on tiny screens */
+  .xs\:flex-col {
+    flex-direction: column;
+  }
+
+  /* Optimize type badges for tiny screens */
+  .type-badge {
+    padding: 0.1rem 0.3rem;
+    font-size: 0.6rem;
+  }
+}
+
+/* Portrait vs landscape optimizations */
+@media (orientation: portrait) and (max-width: 768px) {
+  /* Optimize layout for portrait mode */
+  .portrait-stack {
+    flex-direction: column !important;
+  }
+
+  .portrait-full-width {
+    width: 100% !important;
+  }
+}
+
+/* Additional helper classes for responsiveness */
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.w-auto-sm {
+  width: auto;
+}
+
+@media (max-width: 640px) {
+  .w-auto-sm {
+    width: 100%;
+  }
+}
+
+/* Breakpoint visibility helpers */
+.hidden-xs {
+  display: initial;
+}
+
+@media (max-width: 640px) {
+  .hidden-xs {
+    display: none;
+  }
+}
+
+.xs-only {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .xs-only {
+    display: initial;
+  }
+}
+
+/* Fix for overflowing elements */
+.overflow-x-auto {
+  overflow-x: auto;
+}
+
+.overflow-y-auto {
+  overflow-y: auto;
+}
+
+.break-words {
+  word-wrap: break-word;
+}
+
+/* Loading Screen Animations - Add to index.css */
+
+/* Pulse animation for grid cells and elements */
+@keyframes pulse {
+  0%,
+  100% {
+    background-color: rgba(139, 172, 15, 0.1);
+  }
+  50% {
+    background-color: rgba(139, 172, 15, 0.3);
+  }
+}
+
+/* Animated background for loading screen */
+.loading-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  position: absolute;
+  inset: 0;
+  opacity: 0.2;
+}
+
+.loading-grid-cell {
+  border: 1px solid var(--retro-light-green);
+  animation: pulse calc(1s + (var(--cell-index) * 0.1s)) infinite alternate;
+  animation-delay: calc(var(--cell-index) * 0.05s);
+}
+
+/* Improved typewriter animation */
+@keyframes typing {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes blink-caret {
+  from,
+  to {
+    border-color: transparent;
+  }
+  50% {
+    border-color: var(--retro-yellow);
+  }
+}
+
+.typewriter {
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid var(--retro-yellow);
+  width: 0;
+  animation: typing 3.5s steps(40, end) forwards,
+    blink-caret 0.75s step-end infinite;
+}
+
+/* Loading progress bar animations */
+@keyframes progress-fill {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+.progress-bar {
+  height: 10px;
+  width: 100%;
+  background-color: var(--retro-dark-blue);
+  border: 2px solid var(--retro-light-green);
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--retro-green) 0%,
+    var(--retro-light-green) 50%,
+    var(--retro-green) 100%
+  );
+  background-size: 200% 100%;
+  animation: progress-fill 2s linear infinite;
+  transition: width 0.3s ease;
+}
+
+/* Pokéball animation */
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.pokeball {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(
+    to bottom,
+    #ff0000 0%,
+    #ff0000 50%,
+    #ffffff 50%,
+    #ffffff 100%
+  );
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #000000;
+  animation: bounce 0.8s ease-in-out infinite;
+}
+
+.pokeball::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: #000000;
+  transform: translateY(-50%);
+}
+
+.pokeball::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  border: 1px solid #000000;
+  transform: translate(-50%, -50%);
+}
+
+.pokeball.spinning {
+  animation: spin 1s linear infinite;
+}
+
+/* Pokémon sprite animations */
+@keyframes bounce-sprite {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes fade-in-out {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.pokemon-sprite {
+  animation: bounce-sprite 1.5s ease-in-out infinite;
+}
+
+.sprite-shadow {
+  width: 20px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.3);
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: fade-in-out 1.5s ease-in-out infinite;
+}
+
+/* Glowing text effect */
+@keyframes glow {
+  0%,
+  100% {
+    text-shadow: 0 0 5px rgba(139, 172, 15, 0.5);
+  }
+  50% {
+    text-shadow: 0 0 15px rgba(139, 172, 15, 0.8),
+      0 0 20px rgba(139, 172, 15, 0.5);
+  }
+}
+
+.glow-text {
+  animation: glow 2s ease-in-out infinite;
+}
+
+/* Responsive improvements for loading screen */
+@media (max-width: 640px) {
+  .gameboy-frame {
+    max-width: 95%;
+    padding: 10px;
+  }
+
+  .pokemon-sprite {
+    width: 50px;
+    height: 50px;
+  }
+
+  .progress-bar {
+    width: 80%;
+    margin: 0 auto;
+  }
+}
+
+/* Pixel loading spinners */
+@keyframes pixelate {
+  0% {
+    box-shadow: 10px 10px 0 0 var(--retro-light-green),
+      20px 10px 0 0 transparent, 10px 20px 0 0 transparent,
+      20px 20px 0 0 transparent;
+  }
+  25% {
+    box-shadow: 10px 10px 0 0 transparent,
+      20px 10px 0 0 var(--retro-light-green), 10px 20px 0 0 transparent,
+      20px 20px 0 0 transparent;
+  }
+  50% {
+    box-shadow: 10px 10px 0 0 transparent, 20px 10px 0 0 transparent,
+      10px 20px 0 0 transparent, 20px 20px 0 0 var(--retro-light-green);
+  }
+  75% {
+    box-shadow: 10px 10px 0 0 transparent, 20px 10px 0 0 transparent,
+      10px 20px 0 0 var(--retro-light-green), 20px 20px 0 0 transparent;
+  }
+  100% {
+    box-shadow: 10px 10px 0 0 var(--retro-light-green),
+      20px 10px 0 0 transparent, 10px 20px 0 0 transparent,
+      20px 20px 0 0 transparent;
+  }
+}
+
+.pixel-spinner {
+  width: 10px;
+  height: 10px;
+  position: relative;
+  animation: pixelate 1s linear infinite;
+}
+
+/* Enhanced scanlines effect for loading screen */
+.enhanced-scanlines::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(15, 56, 15, 0.1) 0px,
+    rgba(15, 56, 15, 0.1) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  pointer-events: none;
+  animation: scan 8s linear infinite;
+  z-index: 2;
+}
+
+@keyframes scan {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 0 100%;
+  }
+}
+
+/* Animated CRT power on effect */
+@keyframes crt-on {
+  0% {
+    transform: scale(0, 0.1);
+    opacity: 0;
+  }
+  20% {
+    transform: scale(1, 0.1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1, 0.1);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1, 1);
+    opacity: 1;
+  }
+}
+
+.crt-power-on {
+  animation: crt-on 1s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+
+/* Game Boy Boot Sequence Effect */
+@keyframes gb-boot-sequence {
+  0% {
+    background-color: #0f380f;
+  }
+  20% {
+    background-color: #306230;
+  }
+  40% {
+    background-color: #8bac0f;
+  }
+  60%,
+  100% {
+    background-color: #9bbc0f;
+  }
+}
+
+.gb-boot-bg {
+  animation: gb-boot-sequence 1.5s steps(4) forwards;
+}
+
+/* Nintendo logo animation (simplified for CSS) */
+@keyframes nintendo-logo {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+
+.nintendo-logo {
+  font-family: "Press Start 2P", monospace;
+  font-size: 24px;
+  color: var(--retro-darkest-green);
+  animation: nintendo-logo 3s ease-in-out forwards;
+}
