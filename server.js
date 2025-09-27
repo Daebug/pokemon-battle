@@ -28,16 +28,34 @@ const __dirname = path.dirname(__filename);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Configure proper MIME types
-express.static.mime.define({
-  'application/javascript': ['js', 'mjs'],
-  'text/css': ['css'],
-  'image/svg+xml': ['svg'],
-  'image/png': ['png'],
-  'image/jpeg': ['jpg', 'jpeg'],
-  'image/gif': ['gif'],
-  'image/webp': ['webp']
-});
+// Middleware to set proper MIME types
+const setMimeType = (req, res, next) => {
+  const url = req.url;
+  let mimeType = null;
+
+  if (url.endsWith('.js') || url.endsWith('.mjs')) {
+    mimeType = 'application/javascript; charset=utf-8';
+    res.setHeader('Content-Type', mimeType);
+  } else if (url.endsWith('.css')) {
+    mimeType = 'text/css; charset=utf-8';
+    res.setHeader('Content-Type', mimeType);
+  } else if (url.endsWith('.svg')) {
+    mimeType = 'image/svg+xml';
+    res.setHeader('Content-Type', mimeType);
+  } else if (url.endsWith('.html')) {
+    mimeType = 'text/html; charset=utf-8';
+    res.setHeader('Content-Type', mimeType);
+  } else if (url.endsWith('.json')) {
+    mimeType = 'application/json; charset=utf-8';
+    res.setHeader('Content-Type', mimeType);
+  }
+
+  if (mimeType) {
+    console.log(`Serving ${url} with MIME type: ${mimeType}`);
+  }
+
+  next();
+};
 
 // Simple API endpoints for health checks
 app.get('/api/health', (req, res) => {
@@ -55,23 +73,48 @@ app.get('/api/sessions/count', (req, res) => {
   });
 });
 
+// Apply MIME type middleware for all requests
+app.use(setMimeType);
+
 // Serve static files from the dist directory in production
 if (fs.existsSync(path.join(__dirname, 'dist'))) {
+  // Enhanced static file serving with proper MIME types
   app.use(express.static(path.join(__dirname, 'dist'), {
-    setHeaders: (res, path) => {
-      if (path.endsWith('.js') || path.endsWith('.mjs')) {
-        res.setHeader('Content-Type', 'application/javascript');
-      } else if (path.endsWith('.css')) {
-        res.setHeader('Content-Type', 'text/css');
-      } else if (path.endsWith('.svg')) {
+    setHeaders: (res, filePath) => {
+      // Force correct MIME type for JavaScript files
+      if (filePath.endsWith('.js') || filePath.endsWith('.mjs')) {
+        res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=31536000');
+        console.log(`Serving JS file: ${filePath} with MIME type: application/javascript`);
+      } else if (filePath.endsWith('.css')) {
+        res.setHeader('Content-Type', 'text/css; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=31536000');
+      } else if (filePath.endsWith('.svg')) {
         res.setHeader('Content-Type', 'image/svg+xml');
+        res.setHeader('Cache-Control', 'public, max-age=31536000');
+      } else if (filePath.endsWith('.html')) {
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache');
+      } else if (filePath.endsWith('.png')) {
+        res.setHeader('Content-Type', 'image/png');
+        res.setHeader('Cache-Control', 'public, max-age=31536000');
+      } else if (filePath.endsWith('.jpg') || filePath.endsWith('.jpeg')) {
+        res.setHeader('Content-Type', 'image/jpeg');
+        res.setHeader('Cache-Control', 'public, max-age=31536000');
       }
     }
   }));
 
-  // Serve index.html for all routes
+  // Serve index.html for all non-asset routes (SPA fallback)
   app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+    // Only serve index.html for non-asset routes
+    if (!req.path.startsWith('/assets/') && !req.path.includes('.')) {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+    } else {
+      // Let express.static handle asset files
+      res.status(404).send('File not found');
+    }
   });
 }
 

@@ -12,14 +12,16 @@
     "lint": "eslint .",
     "build-server": "node build-server.js",
     "package": "npm run build && npm run build-server",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "prod": "npm run build && npm run server",
+    "test-prod": "npm run build && node server.js"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.4",
     "axios": "^1.8.4",
     "concurrently": "^9.1.2",
     "date-fns": "^4.1.0",
-    "express": "^5.1.0",
+    "express": "^4.21.0",
     "framer-motion": "^12.9.1",
     "lucide-react": "^0.503.0",
     "qrcode": "^1.5.4",
